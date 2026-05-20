@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Student Attendance System</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css" />
+
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f5f0;
+  color: #1a1a18;
+  min-height: 100vh;
+  padding: 2rem 1rem;
+}
+
+.container {
+  max-width: 860px;
+  margin: 0 auto;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.title-block h1 {
+  font-size: 22px;
+  font-weight: 500;
+}
+
+.title-block p {
+  font-size: 13px;
+  color: #666;
+  margin-top: 2px;
+}
+
+.date-badge {
+  font-size: 13px;
+  color: #666;
+  background: #fff;
+  border: 0.5px solid #ddd;
+  border-radius: 8px;
+  padding: 6px 14px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 1.5rem;
+}
+
+.stat {
+  background: #ebebeb;
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.stat .label {
+  font-size: 12px;
+  color: #666;
+  margin-bottom: 4px;
+}
+
+.stat .value {
+  font-size: 22px;
+  font-weight: 500;
+  color: #1a1a18;
+}
+
+.stat .value.green {
+  color: #27500A;
+}
+
+.stat .value.red {
+  color: #791F1F;
+}
+
+.stat .value.amber {
+  color: #633806;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+
+.toolbar input[type=text],
+.toolbar select {
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a18;
+}
+
+.toolbar input[type=text] {
+  flex: 1;
+  min-width: 160px;
+}
+
+.btn {
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a18;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:hover {
+  background: #ebebeb;
+}
+
+.student-list {
+  border: 0.5px solid #ddd;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.list-header {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 140px;
+  gap: 8px;
+  padding: 10px 16px;
+  background: #f5f5f0;
+  font-size: 12px;
+  font-weight: 500;
+  color: #888;
+  border-bottom: 0.5px solid #ddd;
+}
+
+.student-row {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr 140px;
+  gap: 8px;
+  align-items: center;
+  padding: 12px 16px;
+  border-bottom: 0.5px solid #eee;
+  transition: background 0.15s;
+}
+
+.student-row:last-child {
+  border-bottom: none;
+}
+
+.student-row:hover {
+  background: #fafaf8;
+}
+
+.student-name {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  font-weight: 500;
+  flex-shrink: 0;
+}
+
+.name-text {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.id-text {
+  font-size: 12px;
+  color: #888;
+}
+
+.rate-cell {
+  font-size: 13px;
+  color: #666;
+}
+
+.rate-bar {
+  height: 4px;
+  background: #e0e0e0;
+  border-radius: 2px;
+  margin-top: 4px;
+  width: 80px;
+}
+
+.rate-fill {
+  height: 4px;
+  border-radius: 2px;
+}
+
+.streak {
+  font-size: 12px;
+  color: #888;
+}
+
+.att-btns {
+  display: flex;
+  gap: 6px;
+}
+
+.att-btn {
+  width: 40px;
+  height: 30px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  border: 0.5px solid #ddd;
+  background: transparent;
+  color: #888;
+  transition: all 0.12s;
+}
+
+.att-btn:hover {
+  border-color: #bbb;
+}
+
+.att-btn.active-P {
+  background: #EAF3DE;
+  color: #27500A;
+  border-color: #97C459;
+}
+
+.att-btn.active-A {
+  background: #FCEBEB;
+  color: #791F1F;
+  border-color: #F09595;
+}
+
+.att-btn.active-L {
+  background: #FAEEDA;
+  color: #633806;
+  border-color: #EF9F27;
+}
+
+.att-btn.active-E {
+  background: #E6F1FB;
+  color: #0C447C;
+  border-color: #85B7EB;
+}
+
+.empty {
+  padding: 2rem;
+  text-align: center;
+  color: #888;
+  font-size: 14px;
+}
+
+.add-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 1rem;
+}
+
+.add-area input {
+  flex: 1;
+  height: 36px;
+  padding: 0 12px;
+  font-size: 14px;
+  border: 0.5px solid #ccc;
+  border-radius: 8px;
+  background: #fff;
+  color: #1a1a18;
+}
+
+.export-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 1rem;
+  gap: 8px;
+}
+
+@media (max-width: 600px) {
+  .stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .list-header,
+  .student-row {
+    grid-template-columns: 1fr 100px;
+  }
+
+  .list-header span:nth-child(2),
+  .list-header span:nth-child(3),
+  .student-row > .rate-cell,
+  .student-row > .streak {
+    display: none;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="topbar">
+<div class="title-block">
+<h1>Attendance</h1>
+<p>Class 10-B · Science</p>
+</div>
+
+<div class="date-badge" id="date-badge"></div>
+</div>
+
+<div class="stats">
+<div class="stat">
+<div class="label">Total students</div>
+<div class="value" id="stat-total">0</div>
+</div>
+
+<div class="stat">
+<div class="label">Present</div>
+<div class="value green" id="stat-present">0</div>
+</div>
+
+<div class="stat">
+<div class="label">Absent</div>
+<div class="value red" id="stat-absent">0</div>
+</div>
+
+<div class="stat">
+<div class="label">Late / Excused</div>
+<div class="value amber" id="stat-other">0</div>
+</div>
+</div>
+
+<div class="toolbar">
+
+<input
+type="text"
+id="search"
+placeholder="Search student…"
+oninput="renderList()"
+/>
+
+<select id="filter-status" onchange="renderList()">
+<option value="all">All statuses</option>
+<option value="P">Present</option>
+<option value="A">Absent</option>
+<option value="L">Late</option>
+<option value="E">Excused</option>
+<option value="">Unmarked</option>
+</select>
+
+<button class="btn" onclick="markAll('P')">
+<i class="ti ti-check"></i> All present
+</button>
+
+<button class="btn" onclick="markAll('')">
+<i class="ti ti-refresh"></i> Reset
+</button>
+
+</div>
+
+<div class="student-list">
+
+<div class="list-header">
+<span>Student</span>
+<span>Rate</span>
+<span>Streak</span>
+<span>Today</span>
+</div>
+
+<div id="list-body"></div>
+
+</div>
+
+<div class="add-area">
+
+<input
+type="text"
+id="new-name"
+placeholder="Add student name…"
+onkeydown="if(event.key==='Enter') addStudent()"
+/>
+
+<button class="btn" onclick="addStudent()">
+<i class="ti ti-plus"></i> Add
+</button>
+
+</div>
+
+<div class="export-row">
+
+<button class="btn" onclick="exportCSV()">
+<i class="ti ti-download"></i> Export CSV
+</button>
+
+</div>
+
+</div>
+
+<script>
+
+const COLORS = [
+  {bg:'#E1F5EE',txt:'#085041'},
+  {bg:'#EEEDFE',txt:'#3C3489'},
+  {bg:'#FAECE7',txt:'#712B13'},
+  {bg:'#E6F1FB',txt:'#0C447C'},
+  {bg:'#FBEAF0',txt:'#72243E'},
+  {bg:'#FAEEDA',txt:'#633806'},
+  {bg:'#EAF3DE',txt:'#27500A'},
+  {bg:'#FCEBEB',txt:'#791F1F'},
+  {bg:'#F1EFE8',txt:'#444441'}
+];
+
+function initials(n) {
+  return n
+    .split(' ')
+    .map(w => w[0])
+    .join('')
+    .toUpperCase()
+    .slice(0,2);
+}
+
+function colorFor(i) {
+  return COLORS[i % COLORS.length];
+}
+
+let students = [
+  {id:1,name:'Amara Johnson',rate:92,streak:7},
+  {id:2,name:'Kai Thompson',rate:85,streak:3},
+  {id:3,name:'Sofia Reyes',rate:97,streak:12},
+  {id:4,name:'Liam Osei',rate:78,streak:0},
+  {id:5,name:'Priya Patel',rate:90,streak:5},
+  {id:6,name:'Noah Williams',rate:88,streak:4},
+  {id:7,name:'Zoe Kim',rate:95,streak:9},
+  {id:8,name:'Marcus Brown',rate:72,streak:0},
+  {id:9,name:'Aisha Adeyemi',rate:96,streak:11},
+  {id:10,name:'Tyler Chen',rate:83,streak:2}
+].map((s,i)=>({
+  ...s,
+  today:'',
+  colorIdx:i
+}));
+
+let nextId = 11;
+
+function mark(id, status) {
+
+  students = students.map(s =>
+    s.id === id
+      ? {...s, today: s.today === status ? '' : status}
+      : s
+  );
+
+  render();
+}
+
+function markAll(status) {
+
+  students = students.map(s => ({
+    ...s,
+    today: status
+  }));
+
+  render();
+}
+
+function addStudent() {
+
+  const inp = document.getElementById('new-name');
+  const name = inp.value.trim();
+
+  if(!name) return;
+
+  students.push({
+    id: nextId++,
+    name,
+    rate: 100,
+    streak: 0,
+    today: '',
+    colorIdx: students.length
+  });
+
+  inp.value = '';
+
+  render();
+}
+
+function exportCSV() {
+
+  const rows = [
+    ['Name','Rate (%)','Streak','Today'],
+    ...students.map(s => [
+      s.name,
+      s.rate,
+      s.streak,
+      s.today || 'Unmarked'
+    ])
+  ];
+
+  const csv = rows.map(r => r.join(',')).join('\n');
+
+  const a = document.createElement('a');
+
+  a.href =
+    'data:text/csv;charset=utf-8,' +
+    encodeURIComponent(csv);
+
+  a.download = 'attendance.csv';
+
+  a.click();
+}
+
+function render() {
+
+  const q =
+    document.getElementById('search')
+    .value
+    .toLowerCase();
+
+  const flt =
+    document.getElementById('filter-status')
+    .value;
+
+  const filtered = students.filter(s => {
+
+    return (
+      s.name.toLowerCase().includes(q) &&
+      (flt === 'all' ? true : s.today === flt)
+    );
+
+  });
+
+  document.getElementById('stat-total').textContent =
+    students.length;
+
+  document.getElementById('stat-present').textContent =
+    students.filter(s => s.today === 'P').length;
+
+  document.getElementById('stat-absent').textContent =
+    students.filter(s => s.today === 'A').length;
+
+  document.getElementById('stat-other').textContent =
+    students.filter(s =>
+      s.today === 'L' || s.today === 'E'
+    ).length;
+
+  const body =
+    document.getElementById('list-body');
+
+  if(!filtered.length) {
+
+    body.innerHTML =
+      '<div class="empty">No students match your filter.</div>';
+
+    return;
+  }
+
+  body.innerHTML = filtered.map(s => {
+
+    const c = colorFor(s.colorIdx);
+
+    const rateColor =
+      s.rate >= 90
+        ? '#639922'
+        : s.rate >= 75
+        ? '#BA7517'
+        : '#E24B4A';
+
+    const btns =
+      ['P','A','L','E']
+      .map(code => `
+        <button
+          class="att-btn${s.today===code ? ' active-'+code : ''}"
+          onclick="mark(${s.id},'${code}')"
+          title="${{
+            P:'Present',
+            A:'Absent',
+            L:'Late',
+            E:'Excused'
+          }[code]}"
+        >
+          ${code}
+        </button>
+      `)
+      .join('');
+
+    return `
+      <div class="student-row">
+
+        <div class="student-name">
+
+          <div
+            class="avatar"
+            style="background:${c.bg};color:${c.txt}"
+          >
+            ${initials(s.name)}
+          </div>
+
+          <div>
+            <div class="name-text">${s.name}</div>
+
+            <div class="id-text">
+              #${String(s.id).padStart(3,'0')}
+            </div>
+          </div>
+
+        </div>
+
+        <div class="rate-cell">
+          ${s.rate}%
+
+          <div class="rate-bar">
+            <div
+              class="rate-fill"
+              style="
+                width:${s.rate}%;
+                background:${rateColor}
+              "
+            ></div>
+          </div>
+
+        </div>
+
+        <div class="streak">
+          <i class="ti ti-flame"></i> ${s.streak}d
+        </div>
+
+        <div class="att-btns">
+          ${btns}
+        </div>
+
+      </div>
+    `;
+
+  }).join('');
+}
+
+function renderList() {
+  render();
+}
+
+document.getElementById('date-badge').textContent =
+  new Date().toLocaleDateString(
+    'en-US',
+    {
+      weekday:'short',
+      month:'long',
+      day:'numeric',
+      year:'numeric'
+    }
+  );
+
+render();
+
+</script>
+
+</body>
+</html>
